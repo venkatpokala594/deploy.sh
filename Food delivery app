@@ -1,0 +1,68 @@
+#!/bin/bash
+
+# ==========================================
+# 🚀 FOOD DELIVERY APP AUTO DEPLOY SCRIPT
+# ==========================================
+
+set -e
+
+echo "===================================="
+echo "🚀 STARTING DEPLOYMENT"
+echo "===================================="
+
+# STEP 1: Update system
+sudo dnf update -y
+
+# STEP 2: Install Git
+sudo dnf install git -y
+
+# STEP 3: Install Node.js 20
+curl -fsSL https://rpm.nodesource.com/setup_20.x | sudo bash -
+sudo dnf install -y nodejs
+
+# STEP 4: Install Nginx
+sudo dnf install nginx -y
+sudo systemctl enable nginx
+sudo systemctl start nginx
+
+# STEP 5: Clone repo (change this URL if needed)
+cd ~
+rm -rf Food-delivery-app-frontend
+git clone https://github.com/venkatpokala594/Food-delivery-app-frontend.git
+
+cd Food-delivery-app-frontend
+
+# STEP 6: Install dependencies
+rm -rf node_modules package-lock.json
+npm install
+
+# STEP 7: Build app
+npm run build
+
+# STEP 8: Deploy to Nginx
+sudo rm -rf /usr/share/nginx/html/*
+sudo cp -r dist/* /usr/share/nginx/html/
+
+# STEP 9: Set permissions
+sudo chmod -R 755 /usr/share/nginx/html
+
+# STEP 10: Restart Nginx
+sudo systemctl restart nginx
+
+echo "===================================="
+echo "🎉 DEPLOYMENT SUCCESSFUL"
+echo "===================================="
+echo "👉 Open: http://$(curl -s ifconfig.me)"
+echo "===================================="
+
+
+
+after running above one then run below one
+==========================================
+
+
+sudo dnf install git -y
+git clone https://github.com/venkatpokala594/Food-delivery-app-frontend.git
+cd Food-delivery-app-frontend
+chmod +x deploy.sh
+./deploy.sh
